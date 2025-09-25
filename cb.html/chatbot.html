@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chatbot with Typing Effect</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-window {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin-bottom: 15px;
+    }
+
+    .bot {
+      color: #333;
+    }
+
+    .user {
+      text-align: right;
+      color: #007bff;
+    }
+
+    .input-area {
+      border-top: 1px solid #ccc;
+      display: flex;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+
+    .input-area button {
+      padding: 10px 15px;
+      border: none;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    .typing {
+      font-style: italic;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="chat-window" id="chat-window">
+    <!-- Messages will appear here -->
+  </div>
+  <div class="input-area">
+    <input type="text" id="user-input" placeholder="Type your message..."/>
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  const chatWindow = document.getElementById("chat-window");
+  const userInput = document.getElementById("user-input");
+
+  function sendMessage() {
+    const message = userInput.value.trim();
+    if (!message) return;
+
+    addMessage(message, 'user');
+    userInput.value = '';
+
+    // Show "typing..." effect
+    const typingElem = document.createElement('div');
+    typingElem.classList.add('message', 'bot', 'typing');
+    typingElem.textContent = 'Bot is typing...';
+    chatWindow.appendChild(typingElem);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+
+    // Simulate a delay before bot replies
+    setTimeout(() => {
+      chatWindow.removeChild(typingElem);
+      typeBotMessage(getBotResponse(message));
+    }, 1000);
+  }
+
+  function addMessage(text, sender) {
+    const messageElem = document.createElement('div');
+    messageElem.classList.add('message', sender);
+    messageElem.textContent = text;
+    chatWindow.appendChild(messageElem);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  function typeBotMessage(message) {
+    const messageElem = document.createElement('div');
+    messageElem.classList.add('message', 'bot');
+    chatWindow.appendChild(messageElem);
+
+    let i = 0;
+    function typeChar() {
+      if (i < message.length) {
+        messageElem.textContent += message.charAt(i);
+        i++;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        setTimeout(typeChar, 30);
+      }
+    }
+    typeChar();
+  }
+
+  function getBotResponse(userMessage) {
+    const msg = userMessage.toLowerCase();
+    if (msg.includes('hello')) return 'Hello! How can I help you today?';
+    if (msg.includes('how are you')) return "I'm just a bot, but I'm doing great!";
+    if (msg.includes('bye')) return 'Goodbye! Have a nice day!';
+    return "I'm not sure how to respond to that.";
+  }
+</script>
+
+</body>
+</html>

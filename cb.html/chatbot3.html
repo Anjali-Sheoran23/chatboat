@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chatbot with API + Typing Effect</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background-color: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-window {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .message {
+      margin-bottom: 15px;
+    }
+
+    .bot {
+      color: #333;
+    }
+
+    .user {
+      text-align: right;
+      color: #007bff;
+    }
+
+    .input-area {
+      border-top: 1px solid #ccc;
+      display: flex;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      outline: none;
+    }
+
+    .input-area button {
+      padding: 10px 15px;
+      border: none;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    .typing {
+      font-style: italic;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="chat-window" id="chat-window"></div>
+  <div class="input-area">
+    <input type="text" id="user-input" placeholder="Type your message..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  const OPENAI_API_KEY = 'AIzaSyAH-vberpt3Bg6Bcf6qfYv0Eelg_OI4Pmo'; // Replace this
+  const chatWindow = document.getElementById("chat-window");
+  const userInput = document.getElementById("user-input");
+
+  async function sendMessage() {
+    const message = userInput.value.trim();
+    if (!message) return;
+
+    addMessage(message, 'user');
+    userInput.value = '';
+
+    // Typing placeholder
+    const typingElem = document.createElement('div');
+    typingElem.classList.add('message', 'bot', 'typing');
+    typingElem.textContent = 'Bot is typing...';
+    chatWindow.appendChild(typingElem);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+
+    try {
+      const botReply = await getBotResponseFromAPI(message);
+      chatWindow.removeChild(typingElem);
+      typeBotMessage(botReply);
+    } catch (error) {
+      chatWindow.removeChild(typingElem);
+      typeBotMessage("Sorry, I couldn't reach the API.");
+      console.error(error);
+    }
+  }
+
+  function addMessage(text, sender) {
+    const messageElem = document.createElement('div');
+    messageElem.classList.add('message', sender);
+    messageElem.textContent = text;
+    chatWindow.appendChild(messageElem);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+  }
+
+  function typeBotMessage(message) {
+    const messageElem = document.createElement('div');
+    messageElem.classList.add('message', 'bot');
+    chatWindow.appendChild(messageElem);
+
+    let i = 0;
+    function typeChar() {
+      if (i < message.length) {
+        messageElem.textContent += message.charAt(i);
+        i++;
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+        setTimeout(typeChar, 30);
+      }
+    }
+    typeChar();
+  }
+
+  async function getBotResponseFromAPI(userMessage) {
+    const endpoint = 'https://api.openai.com/v1/chat/completions';
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENAI_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'gpt-3.5-turbo', // or gpt-4 if available
+        messages: [
+          { role: 'system', content: 'You are a helpful chatbot.' },
+          { role: 'user', content: userMessage }
+        ]
+      })
+    });
+
+    const data = await response.json();
+    const reply = data.choices[0].message.content;
+    return reply.trim();
+  }
+</script>
+
+</body>
+</html>
